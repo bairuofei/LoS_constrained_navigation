@@ -1,0 +1,17 @@
+# Task specification written for the replication (upstream param/tasks/ is git-ignored).
+# World: clutter.world (1 m boxes / cylinders scattered over x in [-10,6], y in [3,26]).
+# Robots start side by side south of the clutter and must cross it to targets in the north.
+# Index r is 0-based (robot_{r} <-> gazebo model robot_{r+1}); self_position = [x, y, yaw].
+robot_list: [0, 1, 2, 3]
+robot_0:
+  self_position: [-3.0, 0.0, 1.5708]
+  target_position: [-7.0, 28.0]
+robot_1:
+  self_position: [-1.0, 0.0, 1.5708]
+  target_position: [-2.5, 29.0]
+robot_2:
+  self_position: [1.0, 0.0, 1.5708]
+  target_position: [2.5, 29.0]
+robot_3:
+  self_position: [3.0, 0.0, 1.5708]
+  target_position: [7.0, 28.0]

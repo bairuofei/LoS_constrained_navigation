@@ -1,0 +1,127 @@
+<launch>
+  <!-- Headless replication launch: realm_navigation_stack four_robot.launch (gzserver only, no RViz)
+       + catkin_ws_connectivity run_four_navigation.launch (no RViz), the controller itself is
+       started by run_demo.sh through docker/realm_variant.py (baselines/ablations). -->
+  <arg name="world_name" default="clutter"/>
+  <arg name="exp_suffix" default="_demo"/>
+  <arg name="enable_mst" default="true"/>
+  <arg name="save_folder" default="/results"/>
+
+  <param name="env_name" value="$(arg world_name)"/>
+  <param name="robot_number" value="4"/>
+  <param name="is_visible_aware_planning" value="false"/>
+
+  <include file="$(find p2os_urdf)/launch/run_four.launch">
+    <arg name="world_name" value="$(arg world_name)"/>
+    <arg name="gazebo_gui" value="false"/>
+  </include>
+
+  <include file="$(find vehicle_simulator)/launch/develop_environment.launch">
+    <arg name="name_space" value="robot_1"/>
+    <arg name="vehicleX" value="0"/>
+    <arg name="vehicleY" value="0"/>
+  </include>
+  <include file="$(find far_planner)/launch/far_planner.launch">
+    <arg name="name_space" value="robot_1"/>
+    <arg name="output" value="log"/>
+    <arg name="start_rviz" value="false"/>
+  </include>
+
+  <include file="$(find vehicle_simulator)/launch/develop_environment.launch">
+    <arg name="name_space" value="robot_2"/>
+    <arg name="vehicleX" value="0"/>
+    <arg name="vehicleY" value="0"/>
+  </include>
+  <include file="$(find far_planner)/launch/far_planner.launch">
+    <arg name="name_space" value="robot_2"/>
+    <arg name="output" value="log"/>
+    <arg name="start_rviz" value="false"/>
+  </include>
+
+  <include file="$(find vehicle_simulator)/launch/develop_environment.launch">
+    <arg name="name_space" value="robot_3"/>
+    <arg name="vehicleX" value="0"/>
+    <arg name="vehicleY" value="0"/>
+  </include>
+  <include file="$(find far_planner)/launch/far_planner.launch">
+    <arg name="name_space" value="robot_3"/>
+    <arg name="output" value="log"/>
+    <arg name="start_rviz" value="false"/>
+  </include>
+
+  <include file="$(find vehicle_simulator)/launch/develop_environment.launch">
+    <arg name="name_space" value="robot_4"/>
+    <arg name="vehicleX" value="0"/>
+    <arg name="vehicleY" value="0"/>
+  </include>
+  <include file="$(find far_planner)/launch/far_planner.launch">
+    <arg name="name_space" value="robot_4"/>
+    <arg name="output" value="log"/>
+    <arg name="start_rviz" value="false"/>
+  </include>
+
+  <node pkg="tf2_ros" type="static_transform_publisher" name="static_tf_pub_map_to_odom" args="0 0 0 0 0 0 map odom"/>
+
+  <!-- ===== connectivity controller (values of run_four_navigation.launch) ===== -->
+  <rosparam command="load" file="$(find connectivity_exploration)/param/clutter_env.yaml"/>
+  <param name="lambda_prefer" value="0.001"/>
+  <param name="flip_radius" value="1000"/>
+  <param name="use_dk" value="false"/>
+  <param name="enable_mst" value="$(arg enable_mst)"/>
+  <param name="enable_record" value="true"/>
+  <param name="save_folder" value="$(arg save_folder)"/>
+  <param name="exp_suffix" value="$(arg exp_suffix)"/>
+  <param name="print_edge_weight" value="false"/>
+  <param name="control_rate" value="30"/>
+  <param name="step" value="0.05"/>
+  <param name="basic_scaling_factor" value="0.8"/>
+  <param name="leader_scaling_factor" value="1.2"/>
+  <param name="leader_crucial_connectivity_force" value="4.5"/>
+  <param name="leader_crucial_scaling_factor" value="0.99"/>
+  <param name="all_crucial_connectivity_force" value="8"/>
+  <param name="all_crucial_scaling_factor" value="0.0"/>
+  <param name="d_los_min" value="0.1"/>
+  <param name="d_los_max" value="1.2"/>
+
+  <group ns="/robot_1">
+    <node pkg="connectivity_exploration" type="scan_filter" name="scan_filter">
+      <param name="namespace" value="robot_1"/>
+    </node>
+    <node pkg="connectivity_exploration" type="pub_flipped_convexhull" name="pub_flipped_convexhull" output="log">
+      <param name="namespace" value="robot_1"/>
+      <param name="color_r" value="1"/><param name="color_g" value="0.129"/><param name="color_b" value="0.0"/>
+    </node>
+  </group>
+
+  <group ns="/robot_2">
+    <node pkg="connectivity_exploration" type="scan_filter" name="scan_filter">
+      <param name="namespace" value="robot_2"/>
+    </node>
+    <node pkg="connectivity_exploration" type="pub_flipped_convexhull" name="pub_flipped_convexhull" output="log">
+      <param name="namespace" value="robot_2"/>
+      <param name="color_r" value="0.278"/><param name="color_g" value="0.769"/><param name="color_b" value="0.086"/>
+    </node>
+  </group>
+
+  <group ns="/robot_3">
+    <node pkg="connectivity_exploration" type="scan_filter" name="scan_filter">
+      <param name="namespace" value="robot_3"/>
+    </node>
+    <node pkg="connectivity_exploration" type="pub_flipped_convexhull" name="pub_flipped_convexhull" output="log">
+      <param name="namespace" value="robot_3"/>
+      <param name="color_r" value="0.0"/><param name="color_g" value="0.349"/><param name="color_b" value="1.0"/>
+    </node>
+  </group>
+
+  <group ns="/robot_4">
+    <node pkg="connectivity_exploration" type="scan_filter" name="scan_filter">
+      <param name="namespace" value="robot_4"/>
+    </node>
+    <node pkg="connectivity_exploration" type="pub_flipped_convexhull" name="pub_flipped_convexhull" output="log">
+      <param name="namespace" value="robot_4"/>
+      <param name="color_r" value="0.757"/><param name="color_g" value="0.02"/><param name="color_b" value="0.969"/>
+    </node>
+  </group>
+
+  <!-- the controller (multi_navigation.py via docker/realm_variant.py) is started by run_demo.sh -->
+</launch>
